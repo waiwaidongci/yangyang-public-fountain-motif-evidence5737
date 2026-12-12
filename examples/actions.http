@@ -1,0 +1,331 @@
+@base = http://127.0.0.1:19916
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/open-evidence-shelf
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "clock": 10
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/register-audience
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "actor": "lead-reader",
+  "expected_epoch": 0,
+  "expires": 80,
+  "role": "editor",
+  "channels": [
+    "walking-guide"
+  ],
+  "scopes": [
+    "published"
+  ],
+  "sponsor": "none"
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/stage-fountain-survey-edition
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "edition": "morning-edition",
+  "expected_generation": 0,
+  "rows": [
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "bulletin-1",
+      "record": {
+        "heading": "东池野鸭普查卡",
+        "quotation": "普查格网：东池野鸭饰带占 60 格，允许中英导赏。",
+        "fountain": "cedar-court",
+        "zone": "east-basin",
+        "motif": "wild-duck",
+        "sheet": "survey-24",
+        "kind": "survey",
+        "tiles": 60,
+        "x": [
+          10,
+          40
+        ],
+        "y": [
+          20,
+          25
+        ],
+        "languages": [
+          "zh",
+          "en"
+        ]
+      }
+    },
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "bulletin-2",
+      "record": {
+        "heading": "西半饰带坐标",
+        "quotation": "西半彩砖自第 10 列起，覆盖五行。",
+        "fountain": "cedar-court",
+        "zone": "east-basin",
+        "motif": "wild-duck",
+        "sheet": "survey-24",
+        "kind": "pattern-tile",
+        "tiles": 30,
+        "x": [
+          10,
+          16
+        ],
+        "y": [
+          20,
+          25
+        ],
+        "languages": [
+          "zh",
+          "en"
+        ]
+      }
+    },
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "bulletin-3",
+      "record": {
+        "heading": "东半饰带坐标",
+        "quotation": "东半彩砖从第 16 列起，覆盖五行。",
+        "fountain": "cedar-court",
+        "zone": "east-basin",
+        "motif": "wild-duck",
+        "sheet": "survey-24",
+        "kind": "pattern-tile",
+        "tiles": 30,
+        "x": [
+          16,
+          22
+        ],
+        "y": [
+          20,
+          25
+        ],
+        "languages": [
+          "zh",
+          "en"
+        ]
+      }
+    },
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "damaged-import",
+      "record": {
+        "heading": "东池野鸭普查卡",
+        "quotation": "普查格网：东池野鸭饰带占 60 格，允许中英导赏。",
+        "fountain": "cedar-court",
+        "zone": "east-basin",
+        "motif": "wild-duck",
+        "sheet": "survey-24",
+        "kind": "survey",
+        "tiles": 60,
+        "x": [
+          22,
+          10
+        ],
+        "y": [
+          20,
+          25
+        ],
+        "languages": [
+          "zh",
+          "en"
+        ]
+      }
+    }
+  ]
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/stage-fountain-survey-edition
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "edition": "morning-edition",
+  "expected_generation": 0,
+  "rows": [
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "bulletin-1",
+      "record": {
+        "heading": "东池野鸭普查卡",
+        "quotation": "普查格网：东池野鸭饰带占 60 格，允许中英导赏。",
+        "fountain": "cedar-court",
+        "zone": "east-basin",
+        "motif": "wild-duck",
+        "sheet": "survey-24",
+        "kind": "survey",
+        "tiles": 60,
+        "x": [
+          10,
+          40
+        ],
+        "y": [
+          20,
+          25
+        ],
+        "languages": [
+          "zh",
+          "en"
+        ]
+      }
+    },
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "bulletin-2",
+      "record": {
+        "heading": "西半饰带坐标",
+        "quotation": "西半彩砖自第 10 列起，覆盖五行。",
+        "fountain": "cedar-court",
+        "zone": "east-basin",
+        "motif": "wild-duck",
+        "sheet": "survey-24",
+        "kind": "pattern-tile",
+        "tiles": 30,
+        "x": [
+          10,
+          16
+        ],
+        "y": [
+          20,
+          25
+        ],
+        "languages": [
+          "zh",
+          "en"
+        ]
+      }
+    },
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "bulletin-3",
+      "record": {
+        "heading": "东半饰带坐标",
+        "quotation": "东半彩砖从第 16 列起，覆盖五行。",
+        "fountain": "cedar-court",
+        "zone": "east-basin",
+        "motif": "wild-duck",
+        "sheet": "survey-24",
+        "kind": "pattern-tile",
+        "tiles": 30,
+        "x": [
+          16,
+          22
+        ],
+        "y": [
+          20,
+          25
+        ],
+        "languages": [
+          "zh",
+          "en"
+        ]
+      }
+    },
+    {
+      "operation": "upsert",
+      "scope": "published",
+      "starts": 10,
+      "until": 100,
+      "document": "damaged-import",
+      "record": {
+        "heading": "东池野鸭普查卡",
+        "quotation": "普查格网：东池野鸭饰带占 60 格，允许中英导赏。",
+        "fountain": "cedar-court",
+        "zone": "east-basin",
+        "motif": "wild-duck",
+        "sheet": "survey-24",
+        "kind": "survey",
+        "tiles": 60,
+        "x": [
+          22,
+          10
+        ],
+        "y": [
+          20,
+          25
+        ],
+        "languages": [
+          "zh",
+          "en"
+        ]
+      }
+    }
+  ]
+}
+
+###
+
+# 5. Expected HTTP 200
+POST {{base}}/v1/actions/publish-fountain-survey-edition
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "edition": "morning-edition",
+  "expected_generation": 0
+}
+
+###
+
+# 6. Expected HTTP 200
+POST {{base}}/v1/actions/find-fountain-motif-brief
+Content-Type: application/json
+
+{
+  "shelf": "reading-room",
+  "actor": "lead-reader",
+  "channel": "walking-guide",
+  "query": {
+    "words": "野鸭 马赛克",
+    "fountain": "cedar-court",
+    "zone": "east-basin",
+    "motif": "wild-duck",
+    "sheet": "survey-24",
+    "language": "zh"
+  }
+}

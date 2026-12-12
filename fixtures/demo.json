@@ -1,0 +1,844 @@
+[
+  {
+    "action": "open-evidence-shelf",
+    "data": {
+      "shelf": "reading-room",
+      "clock": 10
+    },
+    "expect": {
+      "clock": 10
+    }
+  },
+  {
+    "action": "register-audience",
+    "data": {
+      "shelf": "reading-room",
+      "actor": "lead-reader",
+      "expected_epoch": 0,
+      "expires": 80,
+      "role": "editor",
+      "channels": [
+        "walking-guide"
+      ],
+      "scopes": [
+        "published"
+      ],
+      "sponsor": "none"
+    },
+    "expect": {
+      "epoch": 1
+    }
+  },
+  {
+    "action": "stage-fountain-survey-edition",
+    "data": {
+      "shelf": "reading-room",
+      "edition": "morning-edition",
+      "expected_generation": 0,
+      "rows": [
+        {
+          "operation": "upsert",
+          "scope": "published",
+          "starts": 10,
+          "until": 100,
+          "document": "bulletin-1",
+          "record": {
+            "heading": "东池野鸭普查卡",
+            "quotation": "普查格网：东池野鸭饰带占 60 格，允许中英导赏。",
+            "fountain": "cedar-court",
+            "zone": "east-basin",
+            "motif": "wild-duck",
+            "sheet": "survey-24",
+            "kind": "survey",
+            "tiles": 60,
+            "x": [
+              10,
+              40
+            ],
+            "y": [
+              20,
+              25
+            ],
+            "languages": [
+              "zh",
+              "en"
+            ]
+          }
+        },
+        {
+          "operation": "upsert",
+          "scope": "published",
+          "starts": 10,
+          "until": 100,
+          "document": "bulletin-2",
+          "record": {
+            "heading": "西半饰带坐标",
+            "quotation": "西半彩砖自第 10 列起，覆盖五行。",
+            "fountain": "cedar-court",
+            "zone": "east-basin",
+            "motif": "wild-duck",
+            "sheet": "survey-24",
+            "kind": "pattern-tile",
+            "tiles": 30,
+            "x": [
+              10,
+              16
+            ],
+            "y": [
+              20,
+              25
+            ],
+            "languages": [
+              "zh",
+              "en"
+            ]
+          }
+        },
+        {
+          "operation": "upsert",
+          "scope": "published",
+          "starts": 10,
+          "until": 100,
+          "document": "bulletin-3",
+          "record": {
+            "heading": "东半饰带坐标",
+            "quotation": "东半彩砖从第 16 列起，覆盖五行。",
+            "fountain": "cedar-court",
+            "zone": "east-basin",
+            "motif": "wild-duck",
+            "sheet": "survey-24",
+            "kind": "pattern-tile",
+            "tiles": 30,
+            "x": [
+              16,
+              22
+            ],
+            "y": [
+              20,
+              25
+            ],
+            "languages": [
+              "zh",
+              "en"
+            ]
+          }
+        },
+        {
+          "operation": "upsert",
+          "scope": "published",
+          "starts": 10,
+          "until": 100,
+          "document": "damaged-import",
+          "record": {
+            "heading": "东池野鸭普查卡",
+            "quotation": "普查格网：东池野鸭饰带占 60 格，允许中英导赏。",
+            "fountain": "cedar-court",
+            "zone": "east-basin",
+            "motif": "wild-duck",
+            "sheet": "survey-24",
+            "kind": "survey",
+            "tiles": 60,
+            "x": [
+              22,
+              10
+            ],
+            "y": [
+              20,
+              25
+            ],
+            "languages": [
+              "zh",
+              "en"
+            ]
+          }
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 3,
+      "rejected": [
+        {
+          "row": 4,
+          "reason": "invalid_change"
+        }
+      ]
+    }
+  },
+  {
+    "action": "stage-fountain-survey-edition",
+    "data": {
+      "shelf": "reading-room",
+      "edition": "morning-edition",
+      "expected_generation": 0,
+      "rows": [
+        {
+          "operation": "upsert",
+          "scope": "published",
+          "starts": 10,
+          "until": 100,
+          "document": "bulletin-1",
+          "record": {
+            "heading": "东池野鸭普查卡",
+            "quotation": "普查格网：东池野鸭饰带占 60 格，允许中英导赏。",
+            "fountain": "cedar-court",
+            "zone": "east-basin",
+            "motif": "wild-duck",
+            "sheet": "survey-24",
+            "kind": "survey",
+            "tiles": 60,
+            "x": [
+              10,
+              40
+            ],
+            "y": [
+              20,
+              25
+            ],
+            "languages": [
+              "zh",
+              "en"
+            ]
+          }
+        },
+        {
+          "operation": "upsert",
+          "scope": "published",
+          "starts": 10,
+          "until": 100,
+          "document": "bulletin-2",
+          "record": {
+            "heading": "西半饰带坐标",
+            "quotation": "西半彩砖自第 10 列起，覆盖五行。",
+            "fountain": "cedar-court",
+            "zone": "east-basin",
+            "motif": "wild-duck",
+            "sheet": "survey-24",
+            "kind": "pattern-tile",
+            "tiles": 30,
+            "x": [
+              10,
+              16
+            ],
+            "y": [
+              20,
+              25
+            ],
+            "languages": [
+              "zh",
+              "en"
+            ]
+          }
+        },
+        {
+          "operation": "upsert",
+          "scope": "published",
+          "starts": 10,
+          "until": 100,
+          "document": "bulletin-3",
+          "record": {
+            "heading": "东半饰带坐标",
+            "quotation": "东半彩砖从第 16 列起，覆盖五行。",
+            "fountain": "cedar-court",
+            "zone": "east-basin",
+            "motif": "wild-duck",
+            "sheet": "survey-24",
+            "kind": "pattern-tile",
+            "tiles": 30,
+            "x": [
+              16,
+              22
+            ],
+            "y": [
+              20,
+              25
+            ],
+            "languages": [
+              "zh",
+              "en"
+            ]
+          }
+        },
+        {
+          "operation": "upsert",
+          "scope": "published",
+          "starts": 10,
+          "until": 100,
+          "document": "damaged-import",
+          "record": {
+            "heading": "东池野鸭普查卡",
+            "quotation": "普查格网：东池野鸭饰带占 60 格，允许中英导赏。",
+            "fountain": "cedar-court",
+            "zone": "east-basin",
+            "motif": "wild-duck",
+            "sheet": "survey-24",
+            "kind": "survey",
+            "tiles": 60,
+            "x": [
+              22,
+              10
+            ],
+            "y": [
+              20,
+              25
+            ],
+            "languages": [
+              "zh",
+              "en"
+            ]
+          }
+        }
+      ]
+    },
+    "expect": {
+      "replayed": true
+    }
+  },
+  {
+    "action": "publish-fountain-survey-edition",
+    "data": {
+      "shelf": "reading-room",
+      "edition": "morning-edition",
+      "expected_generation": 0
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "find-fountain-motif-brief",
+    "data": {
+      "shelf": "reading-room",
+      "actor": "lead-reader",
+      "channel": "walking-guide",
+      "query": {
+        "words": "野鸭 马赛克",
+        "fountain": "cedar-court",
+        "zone": "east-basin",
+        "motif": "wild-duck",
+        "sheet": "survey-24",
+        "language": "zh"
+      }
+    },
+    "expect": {
+      "decision": {
+        "state": "motif_guide_ready",
+        "issuable": true,
+        "zone": "east-basin",
+        "motif": "wild-duck",
+        "language": "zh",
+        "bounds": {
+          "x": [
+            10,
+            22
+          ],
+          "y": [
+            20,
+            25
+          ]
+        },
+        "diagnostic": {
+          "metric": "motif-tile-conservation",
+          "expected": {
+            "survey_tiles": 60,
+            "overlap_tiles": 0
+          },
+          "observed": {
+            "listed_tiles": 60,
+            "box_tiles": 60,
+            "unique_tiles": 60,
+            "out_of_zone": 0,
+            "overlap_tiles": 0,
+            "survey_count_delta": 0
+          },
+          "failed": []
+        }
+      },
+      "edition": "morning-edition"
+    }
+  },
+  {
+    "action": "open-fountain-guide-question",
+    "data": {
+      "shelf": "reading-room",
+      "actor": "lead-reader",
+      "channel": "walking-guide",
+      "query": {
+        "words": "野鸭 马赛克",
+        "fountain": "cedar-court",
+        "zone": "east-basin",
+        "motif": "wild-duck",
+        "sheet": "survey-24",
+        "language": "zh"
+      },
+      "file": "counter-question-12"
+    },
+    "expect": {
+      "turn": 1,
+      "decision": {
+        "state": "motif_guide_ready",
+        "issuable": true,
+        "zone": "east-basin",
+        "motif": "wild-duck",
+        "language": "zh",
+        "bounds": {
+          "x": [
+            10,
+            22
+          ],
+          "y": [
+            20,
+            25
+          ]
+        },
+        "diagnostic": {
+          "metric": "motif-tile-conservation",
+          "expected": {
+            "survey_tiles": 60,
+            "overlap_tiles": 0
+          },
+          "observed": {
+            "listed_tiles": 60,
+            "box_tiles": 60,
+            "unique_tiles": 60,
+            "out_of_zone": 0,
+            "overlap_tiles": 0,
+            "survey_count_delta": 0
+          },
+          "failed": []
+        }
+      }
+    }
+  },
+  {
+    "action": "prepare-evidence-copy",
+    "data": {
+      "file": "counter-question-12",
+      "actor": "lead-reader",
+      "copy": "receipt-12",
+      "turn": 1
+    },
+    "expect": {
+      "status": "pending"
+    }
+  },
+  {
+    "action": "issue-evidence-copy",
+    "data": {
+      "file": "counter-question-12",
+      "actor": "lead-reader",
+      "copy": "receipt-12"
+    },
+    "expect": {
+      "status": "issued"
+    }
+  },
+  {
+    "action": "stage-fountain-survey-edition",
+    "data": {
+      "shelf": "reading-room",
+      "edition": "afternoon-edition",
+      "expected_generation": 1,
+      "rows": [
+        {
+          "operation": "upsert",
+          "scope": "published",
+          "starts": 10,
+          "until": 100,
+          "document": "bulletin-3",
+          "record": {
+            "heading": "东半饰带坐标",
+            "quotation": "进件标注东半彩砖为第 15 至 20 列。",
+            "fountain": "cedar-court",
+            "zone": "east-basin",
+            "motif": "wild-duck",
+            "sheet": "survey-24",
+            "kind": "pattern-tile",
+            "tiles": 30,
+            "x": [
+              15,
+              21
+            ],
+            "y": [
+              20,
+              25
+            ],
+            "languages": [
+              "zh",
+              "en"
+            ]
+          }
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 1
+    }
+  },
+  {
+    "action": "find-fountain-motif-brief",
+    "data": {
+      "shelf": "reading-room",
+      "actor": "lead-reader",
+      "channel": "walking-guide",
+      "query": {
+        "words": "野鸭 马赛克",
+        "fountain": "cedar-court",
+        "zone": "east-basin",
+        "motif": "wild-duck",
+        "sheet": "survey-24",
+        "language": "zh"
+      }
+    },
+    "expect": {
+      "decision": {
+        "state": "motif_guide_ready",
+        "issuable": true,
+        "zone": "east-basin",
+        "motif": "wild-duck",
+        "language": "zh",
+        "bounds": {
+          "x": [
+            10,
+            22
+          ],
+          "y": [
+            20,
+            25
+          ]
+        },
+        "diagnostic": {
+          "metric": "motif-tile-conservation",
+          "expected": {
+            "survey_tiles": 60,
+            "overlap_tiles": 0
+          },
+          "observed": {
+            "listed_tiles": 60,
+            "box_tiles": 60,
+            "unique_tiles": 60,
+            "out_of_zone": 0,
+            "overlap_tiles": 0,
+            "survey_count_delta": 0
+          },
+          "failed": []
+        }
+      },
+      "generation": 1
+    }
+  },
+  {
+    "action": "publish-fountain-survey-edition",
+    "data": {
+      "shelf": "reading-room",
+      "edition": "afternoon-edition",
+      "expected_generation": 1
+    },
+    "expect": {
+      "generation": 2
+    }
+  },
+  {
+    "action": "read-current-evidence",
+    "data": {
+      "file": "counter-question-12",
+      "actor": "lead-reader",
+      "turn": 1
+    },
+    "expect": {
+      "changed": true,
+      "decision": {
+        "state": "tile_register_mismatch",
+        "issuable": false,
+        "diagnostic": {
+          "metric": "motif-tile-conservation",
+          "expected": {
+            "survey_tiles": 60,
+            "overlap_tiles": 0
+          },
+          "observed": {
+            "listed_tiles": 60,
+            "box_tiles": 60,
+            "unique_tiles": 55,
+            "out_of_zone": 0,
+            "overlap_tiles": 5,
+            "survey_count_delta": -5
+          },
+          "failed": [
+            "covered_count",
+            "duplicate_cells"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "action": "issue-evidence-copy",
+    "data": {
+      "file": "counter-question-12",
+      "actor": "lead-reader",
+      "copy": "receipt-12"
+    },
+    "error": 410
+  },
+  {
+    "action": "diagnose-fountain-tile-coverage",
+    "data": {
+      "shelf": "reading-room",
+      "actor": "lead-reader",
+      "channel": "walking-guide",
+      "query": {
+        "words": "野鸭 马赛克",
+        "fountain": "cedar-court",
+        "zone": "east-basin",
+        "motif": "wild-duck",
+        "sheet": "survey-24",
+        "language": "zh"
+      }
+    },
+    "expect": {
+      "diagnostic": {
+        "metric": "motif-tile-conservation",
+        "expected": {
+          "survey_tiles": 60,
+          "overlap_tiles": 0
+        },
+        "observed": {
+          "listed_tiles": 60,
+          "box_tiles": 60,
+          "unique_tiles": 55,
+          "out_of_zone": 0,
+          "overlap_tiles": 5,
+          "survey_count_delta": -5
+        },
+        "failed": [
+          "covered_count",
+          "duplicate_cells"
+        ]
+      },
+      "issuable": false
+    }
+  },
+  {
+    "action": "record-evidence-diagnostic",
+    "data": {
+      "file": "counter-question-12",
+      "actor": "lead-reader",
+      "turn": 1,
+      "check": "reference-reconciliation"
+    },
+    "expect": {
+      "diagnostic": {
+        "metric": "motif-tile-conservation",
+        "expected": {
+          "survey_tiles": 60,
+          "overlap_tiles": 0
+        },
+        "observed": {
+          "listed_tiles": 60,
+          "box_tiles": 60,
+          "unique_tiles": 55,
+          "out_of_zone": 0,
+          "overlap_tiles": 5,
+          "survey_count_delta": -5
+        },
+        "failed": [
+          "covered_count",
+          "duplicate_cells"
+        ]
+      },
+      "issuable": false
+    }
+  },
+  {
+    "action": "stage-fountain-survey-edition",
+    "data": {
+      "shelf": "reading-room",
+      "edition": "verified-edition",
+      "expected_generation": 2,
+      "rows": [
+        {
+          "operation": "upsert",
+          "scope": "published",
+          "starts": 10,
+          "until": 100,
+          "document": "bulletin-3",
+          "record": {
+            "heading": "东半饰带坐标",
+            "quotation": "复照校正东半起点，第 16 至 21 列，同样覆盖五行。",
+            "fountain": "cedar-court",
+            "zone": "east-basin",
+            "motif": "wild-duck",
+            "sheet": "survey-24",
+            "kind": "pattern-tile",
+            "tiles": 30,
+            "x": [
+              16,
+              22
+            ],
+            "y": [
+              20,
+              25
+            ],
+            "languages": [
+              "zh",
+              "en"
+            ]
+          }
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 1
+    }
+  },
+  {
+    "action": "publish-fountain-survey-edition",
+    "data": {
+      "shelf": "reading-room",
+      "edition": "verified-edition",
+      "expected_generation": 2
+    },
+    "expect": {
+      "generation": 3
+    }
+  },
+  {
+    "action": "record-evidence-diagnostic",
+    "data": {
+      "file": "counter-question-12",
+      "actor": "lead-reader",
+      "turn": 1,
+      "check": "reference-reconciliation"
+    },
+    "expect": {
+      "diagnostic": {
+        "metric": "motif-tile-conservation",
+        "expected": {
+          "survey_tiles": 60,
+          "overlap_tiles": 0
+        },
+        "observed": {
+          "listed_tiles": 60,
+          "box_tiles": 60,
+          "unique_tiles": 60,
+          "out_of_zone": 0,
+          "overlap_tiles": 0,
+          "survey_count_delta": 0
+        },
+        "failed": []
+      },
+      "issuable": true
+    }
+  },
+  {
+    "action": "diagnostic-run-history",
+    "data": {
+      "file": "counter-question-12",
+      "actor": "lead-reader",
+      "check": "reference-reconciliation"
+    },
+    "expect": {
+      "runs": [
+        {
+          "generation": 3,
+          "state": "motif_guide_ready"
+        },
+        {
+          "generation": 2,
+          "state": "tile_register_mismatch"
+        }
+      ]
+    }
+  },
+  {
+    "action": "refine-evidence-question",
+    "data": {
+      "file": "counter-question-12",
+      "actor": "lead-reader",
+      "expected_turn": 1,
+      "change": {
+        "words": "精确引用"
+      }
+    },
+    "expect": {
+      "turn": 2,
+      "decision": {
+        "state": "motif_guide_ready",
+        "issuable": true,
+        "zone": "east-basin",
+        "motif": "wild-duck",
+        "language": "zh",
+        "bounds": {
+          "x": [
+            10,
+            22
+          ],
+          "y": [
+            20,
+            25
+          ]
+        },
+        "diagnostic": {
+          "metric": "motif-tile-conservation",
+          "expected": {
+            "survey_tiles": 60,
+            "overlap_tiles": 0
+          },
+          "observed": {
+            "listed_tiles": 60,
+            "box_tiles": 60,
+            "unique_tiles": 60,
+            "out_of_zone": 0,
+            "overlap_tiles": 0,
+            "survey_count_delta": 0
+          },
+          "failed": []
+        }
+      }
+    }
+  },
+  {
+    "action": "prepare-evidence-copy",
+    "data": {
+      "file": "counter-question-12",
+      "actor": "lead-reader",
+      "copy": "verified-copy",
+      "turn": 2
+    },
+    "expect": {
+      "status": "pending"
+    }
+  },
+  {
+    "action": "issue-evidence-copy",
+    "data": {
+      "file": "counter-question-12",
+      "actor": "lead-reader",
+      "copy": "verified-copy"
+    },
+    "expect": {
+      "status": "issued",
+      "edition": "verified-edition"
+    }
+  },
+  {
+    "action": "revoke-audience",
+    "data": {
+      "shelf": "reading-room",
+      "actor": "lead-reader",
+      "expected_epoch": 1
+    },
+    "expect": {
+      "epoch": 2
+    }
+  },
+  {
+    "action": "read-current-evidence",
+    "data": {
+      "file": "counter-question-12",
+      "actor": "lead-reader",
+      "turn": 1
+    },
+    "error": 403
+  }
+]
