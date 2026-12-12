@@ -8,7 +8,10 @@
 | GET | /v1/audit?limit=25 | 最近已提交动作，limit 可取 1–100 |
 
 POST 请求使用 application/json 和固定 Content-Length，最多 256 KiB。错误返回
-`{"error":{"code":"…","message":"…"}}`。400 表示请求格式错误，404 表示路由或动作
+`{"error":{"code":"…","message":"…"}}`，部分错误还会在 `error.details` 中给出结构化定位：
+例如 `copy_stale` 用 `details.basis_changes` 指名是哪张被引档页（`document_replaced`、
+`document_removed`、`document_added`）或哪项读者许可（`permission_changed`，含 `scopes`、
+`channels`、`sponsor`、`expires`）发生了变化。400 表示请求格式错误，404 表示路由或动作
 不存在，409 表示状态冲突，422 表示业务参数非法，503 表示暂时不可用。
 
 只有明确声明可重放的动作才使用 Idempotency-Key。业务读取始终重新读取状态或权限。

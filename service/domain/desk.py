@@ -14,11 +14,13 @@ def configure(db):
     db.execute("""CREATE TABLE IF NOT EXISTS saved_questions (
         file TEXT NOT NULL REFERENCES question_files(id), turn INTEGER NOT NULL,
         request TEXT NOT NULL, proof TEXT NOT NULL, edition TEXT, epoch INTEGER NOT NULL,
+        basis TEXT,
         PRIMARY KEY(file,turn)
     )""")
     db.execute("""CREATE TABLE IF NOT EXISTS evidence_copies (
         id TEXT PRIMARY KEY, file TEXT NOT NULL, turn INTEGER NOT NULL,
         status TEXT NOT NULL CHECK(status IN ('pending','issued','withdrawn')), proof TEXT NOT NULL,
+        basis TEXT, issued_snapshot TEXT,
         FOREIGN KEY(file,turn) REFERENCES saved_questions(file,turn)
     )""")
 
@@ -27,6 +29,31 @@ def configure(db):
         epoch INTEGER NOT NULL, proof TEXT NOT NULL, summary TEXT NOT NULL,
         PRIMARY KEY(file,name,generation,epoch,proof)
     )""")
+    _migrate(db)
+
+
+def _columns(db, table):
+    return {row["name"] for row in db.execute(f"PRAGMA table_info({table})")}
+
+
+def _migrate(db):
+    """Add basis/issuance columns to stores created before content-bound copies."""
+    question_columns = _columns(db, "saved_questions")
+    if "basis" not in question_columns:
+        db.execute("ALTER TABLE saved_questions ADD COLUMN basis TEXT")
+    copy_columns = _columns(db, "evidence_copies")
+    if "basis" not in copy_columns:
+        db.execute("ALTER TABLE evidence_copies ADD COLUMN basis TEXT")
+    if "issued_snapshot" not in copy_columns:
+        db.execute("ALTER TABLE evidence_copies ADD COLUMN issued_snapshot TEXT")
+    # Backfill the stored basis for rows written before the migration from the turn's
+    # basis, so legacy copies are judged by the same content/permission rule.
+    legacy = db.execute("""SELECT c.id AS copy, c.file AS file, c.turn AS turn, q.basis AS basis
+                           FROM evidence_copies c JOIN saved_questions q
+                           ON q.file=c.file AND q.turn=c.turn
+                           WHERE c.basis IS NULL AND q.basis IS NOT NULL""").fetchall()
+    for row in legacy:
+        db.execute("UPDATE evidence_copies SET basis=? WHERE id=?", (row["basis"], row["copy"]))
 
 
 def own_file(db, name, actor):
@@ -53,8 +80,8 @@ def _request(file, question):
 
 
 def _save(db, file, answer, turn):
-    db.execute("INSERT INTO saved_questions VALUES(?,?,?,?,?,?)", (file["id"], turn, encode(answer["query"]),
-               answer["proof"], answer["edition"], answer["profile_epoch"]))
+    db.execute("INSERT INTO saved_questions VALUES(?,?,?,?,?,?,?)", (file["id"], turn, encode(answer["query"]),
+               answer["proof"], answer["edition"], answer["profile_epoch"], encode(answer["basis"])))
     db.execute("UPDATE question_files SET last_turn=? WHERE id=?", (turn, file["id"]))
     return {"file": file["id"], "turn": turn} | answer
 
@@ -95,11 +122,32 @@ def _refresh(db, file, turn):
     return saved, current
 
 
+def _stored_basis(saved):
+    return json.loads(saved["basis"]) if saved["basis"] else None
+
+
+def _basis_changes(saved, current):
+    stored = _stored_basis(saved)
+    if stored is None:
+        # Legacy rows created before basis tracking: fall back to the proof digest.
+        return {} if saved["proof"] == current["proof"] else {"basis_unknown": ["legacy proof no longer matches"]}
+    return index.basis_diff(stored, current)
+
+
+class _StaleCopy(ServiceError):
+    def __init__(self, changes):
+        super().__init__(410, "copy_stale", "The evidence basis no longer matches the live state",
+                         details={"basis_changes": changes})
+        self.changes = changes
+
+
 def reread(db, data):
     releases.fields(data, ("file", "actor", "turn"))
     file = own_file(db, data["file"], data["actor"])
     saved, current = _refresh(db, file, data["turn"])
-    return {"file": file["id"], "turn": saved["turn"], "changed": saved["proof"] != current["proof"],
+    changes = _basis_changes(saved, current)
+    return {"file": file["id"], "turn": saved["turn"], "changed": bool(changes),
+            "basis_changes": changes,
             "original_edition": saved["edition"], "original_epoch": saved["epoch"]} | current
 
 
@@ -108,14 +156,23 @@ def prepare(db, data):
     file = own_file(db, data["file"], data["actor"])
     copy = releases.key(data["copy"])
     saved, current = _refresh(db, file, data["turn"])
-    if not current["decision"]["issuable"] or current["proof"] != saved["proof"]:
-        raise ServiceError(409, "review_required", "Current evidence needs a fresh verified turn")
+    changes = _basis_changes(saved, current)
+    if not current["decision"]["issuable"] and not changes:
+        stored = _stored_basis(saved)
+        changes = {"decision_changed": [
+            {"previous_state": stored.get("state") if stored else None,
+             "current_state": current["decision"]["state"]}]}
+    if changes:
+        raise _StaleCopy(changes)
     previous = db.execute("SELECT * FROM evidence_copies WHERE id=?", (copy,)).fetchone()
     if previous:
         if (previous["file"], previous["turn"], previous["proof"]) != (file["id"], saved["turn"], saved["proof"]):
             raise ServiceError(409, "copy_conflict", "Copy identifier already reserved")
         return {"copy": copy, "status": previous["status"]}
-    db.execute("INSERT INTO evidence_copies VALUES(?,?,?,'pending',?)", (copy, file["id"], saved["turn"], saved["proof"]))
+    # The copy is bound to the exact basis its citations rely on, not to the edition
+    # label. Re-issuance later is decided solely against this stored basis.
+    db.execute("INSERT INTO evidence_copies VALUES(?,?,?,'pending',?,?,NULL)",
+               (copy, file["id"], saved["turn"], saved["proof"], encode(current["basis"])))
     return {"copy": copy, "status": "pending"}
 
 
@@ -134,11 +191,30 @@ def issue(db, data):
     if row["status"] == "withdrawn":
         raise ServiceError(410, "copy_withdrawn", "This evidence copy has been withdrawn")
     _, current = _refresh(db, file, row["turn"])
-    if current["proof"] != row["proof"] or not current["decision"]["issuable"]:
-        raise ServiceError(410, "copy_stale", "The evidence proof no longer matches the live edition")
-    db.execute("UPDATE evidence_copies SET status='issued' WHERE id=?", (row["id"],))
-    return {"copy": row["id"], "status": "issued", "edition": current["edition"], "decision": current["decision"],
-            "citations": current["citations"], "receipt": payload_hash({"copy": row["id"], "proof": row["proof"]})}
+    stored_basis = json.loads(row["basis"]) if row["basis"] else None
+    changes = index.basis_diff(stored_basis, current) if stored_basis is not None else (
+        {} if row["proof"] == current["proof"] else {"basis_unknown": ["legacy proof no longer matches"]})
+    if not current["decision"]["issuable"] and not changes:
+        changes = {"decision_changed": [
+            {"previous_state": stored_basis.get("state") if stored_basis else None,
+             "current_state": current["decision"]["state"]}]}
+    # Re-issuance is decided solely by whether the stored basis still holds. A moved
+    # page or permission stops every further issuance and names the exact dimension.
+    if changes:
+        raise _StaleCopy(changes)
+    receipt = payload_hash({"copy": row["id"], "proof": row["proof"]})
+    if row["status"] == "issued" and row["issued_snapshot"]:
+        # The slip keeps the exact quotations and basis captured at first issuance;
+        # later publication or permission decisions never rewrite that original slip.
+        return json.loads(row["issued_snapshot"]) | {"replayed": True, "receipt": receipt,
+                                                     "reissuable": True}
+    # First issuance freezes the citations and basis as they were when the slip was cut.
+    snapshot = {"copy": row["id"], "status": "issued", "edition": current["edition"],
+                "decision": current["decision"], "citations": current["citations"],
+                "basis_hash": row["proof"], "receipt": receipt, "reissuable": True}
+    db.execute("UPDATE evidence_copies SET status='issued', issued_snapshot=? WHERE id=?",
+               (encode(snapshot), row["id"]))
+    return snapshot | {"replayed": False}
 
 
 def withdraw(db, data):

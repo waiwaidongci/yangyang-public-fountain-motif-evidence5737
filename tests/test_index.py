@@ -33,9 +33,18 @@ class IndexTests(EvidenceCase):
         data = self.sample["request"] | {"reference": original["reference"]}
         result = self.call("verify-reference", data)
         self.assertEqual(result["citation"], original)
+        # Re-registering an identical profile only bumps the epoch number; the actual
+        # permission basis is unchanged, so the citation reference stays valid.
         self.call("register-audience", self.sample["grant"] | {"expected_epoch": 1})
+        same_permissions = self.call("verify-reference", data)
+        self.assertEqual(same_permissions["profile_epoch"], 2)
+        self.assertTrue(same_permissions["valid"])
+        self.assertEqual(same_permissions["citation"], original)
+        # A real change to the reader's scopes is what invalidates the reference.
+        self.call("register-audience",
+                  self.sample["grant"] | {"expected_epoch": 2, "scopes": ["restricted"]})
         result = self.call("verify-reference", data)
-        self.assertEqual(result["profile_epoch"], 2)
+        self.assertEqual(result["profile_epoch"], 3)
         self.assertFalse(result["valid"])
         self.assertNotIn("citation", result)
 

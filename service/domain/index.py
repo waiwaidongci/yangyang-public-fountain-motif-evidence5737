@@ -84,11 +84,39 @@ def candidates(db, shelf, reader, query):
     return visible, redacted, lexical
 
 
-def citation(record, shelf, reader, channel):
+def citation(record, shelf, reader, channel, reader_basis_hash):
     fields = {"document": record["document"], "edition": shelf["active"], "revision": record["digest"],
               "heading": record["payload"]["heading"], "quotation": record["payload"]["quotation"]}
+    # The reference fingerprint follows the cited revision and the reader's actual
+    # permissions, not the edition label or generation, so unrelated publications do
+    # not invalidate it.
     return fields | {"reference": payload_hash(fields | {"shelf": shelf["id"], "actor": reader.actor,
-                                                          "epoch": reader.epoch, "channel": channel})}
+                                                          "channel": channel,
+                                                          "reader_basis": reader_basis_hash})}
+
+
+def document_basis(references):
+    """Content-and-location basis of the pages a proof actually cites.
+
+    Each revision digest already commits the quotation, the grid location (x/y),
+    scope and effective window, so any change on those dimensions surfaces here.
+    """
+    return [{"document": record["document"], "digest": record["digest"], "scope": record["scope"],
+             "starts": record["starts"], "until": record["until"]} for record in references]
+
+
+def reader_basis(reader, channel):
+    """Permission basis bound to what this copy may use, independent of epoch number."""
+    return {"actor": reader.actor, "channel": channel, "scopes": sorted(reader.scopes),
+            "channels": sorted(reader.channels), "sponsor": reader.sponsor, "expires": reader.expires}
+
+
+def build_basis(references, reader, channel, query, decision):
+    reader_part = reader_basis(reader, channel)
+    basis = {"documents": document_basis(references), "reader": reader_part,
+             "query": query, "channel": channel, "state": decision["state"],
+             "issuable": decision["issuable"]}
+    return basis, payload_hash(reader_part)
 
 
 def normalize(raw):
@@ -104,10 +132,17 @@ def answer(db, raw):
     visible, excluded, _ = candidates(db, shelf, reader, request["query"])
     decision, references = decisions.compile_answer(request["query"], visible, reader, request["channel"],
                                                     excluded, shelf["clock"])
-    citations = [citation(record, shelf, reader, request["channel"]) for record in references]
+    basis, reader_basis_hash = build_basis(references, reader, request["channel"],
+                                           request["query"], decision)
+    citations = [citation(record, shelf, reader, request["channel"], reader_basis_hash)
+                 for record in references]
+    # The proof follows the cited pages and the reader permission only. Edition label,
+    # generation and clock stay as descriptive metadata and never enter the hash, so a
+    # publication of unrelated material keeps the same proof and keeps copies issuable.
+    proof = payload_hash(basis)
     core = {"edition": shelf["active"], "generation": shelf["generation"], "profile_epoch": reader.epoch,
             "query": request["query"], "channel": request["channel"], "decision": decision, "citations": citations}
-    return core | {"clock": shelf["clock"], "proof": payload_hash(core)}
+    return core | {"clock": shelf["clock"], "proof": proof, "basis_hash": proof, "basis": basis}
 
 
 def verify(db, data):
@@ -117,6 +152,49 @@ def verify(db, data):
     found = next((item for item in current["citations"] if item["reference"] == reference), None)
     return {"valid": found is not None, "edition": current["edition"], "profile_epoch": current["profile_epoch"]} | (
         {"citation": found} if found else {})
+
+
+_PERMISSION_FIELDS = ("scopes", "channels", "sponsor", "expires")
+
+
+def basis_diff(stored, current):
+    """Pinpoint why a stored basis can no longer be re-issued.
+
+    Returns a dict whose keys name the dimension that moved:
+      document_replaced / document_removed / document_added, each carrying the page;
+      permission_changed, carrying the affected permission fields.
+    An empty result means the basis is still current and the copy stays issuable.
+    """
+    if not isinstance(stored, dict):
+        return {"basis_unknown": ["stored basis is missing or unreadable"]}
+    old_docs = {item["document"]: item for item in stored.get("documents", [])}
+    new_docs = {item["document"]: item for item in current["basis"]["documents"]}
+    changes = {}
+    replaced = sorted(name for name in old_docs.keys() & new_docs.keys()
+                      if old_docs[name]["digest"] != new_docs[name]["digest"])
+    if replaced:
+        changes["document_replaced"] = [
+            {"document": name, "previous_digest": old_docs[name]["digest"],
+             "current_digest": new_docs[name]["digest"]} for name in replaced]
+    removed = sorted(old_docs.keys() - new_docs.keys())
+    if removed:
+        changes["document_removed"] = [
+            {"document": name, "previous_digest": old_docs[name]["digest"]} for name in removed]
+    added = sorted(new_docs.keys() - old_docs.keys())
+    if added:
+        changes["document_added"] = [
+            {"document": name, "current_digest": new_docs[name]["digest"]} for name in added]
+    old_reader, new_reader = stored.get("reader", {}), current["basis"]["reader"]
+    permission_changes = [field for field in _PERMISSION_FIELDS
+                          if old_reader.get(field) != new_reader.get(field)]
+    if permission_changes:
+        changes["permission_changed"] = [
+            {"field": field, "previous": old_reader.get(field), "current": new_reader.get(field)}
+            for field in permission_changes]
+    if stored.get("state") != current["basis"]["state"] and not changes:
+        changes["decision_changed"] = [
+            {"previous_state": stored.get("state"), "current_state": current["basis"]["state"]}]
+    return changes
 
 
 def compare(db, data):
